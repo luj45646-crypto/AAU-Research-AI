@@ -1,0 +1,105 @@
+# AHAU Research AI · 界面主题（原生层）
+# 口径：《AHAU Research AI 产品界面 UI 美化与布局优化方案》§二/§五
+#      + 「纯白工作台」中性灰体系（2026-11-28 第 54 轮，用户两次反馈后定稿）。
+# 只覆盖配色、圆角与客户端工具栏，不放任何运行参数，避免影响 START_APP.bat 的启动行为。
+#
+# ⚠️ 本文件是**第三轨样式源**，必须与 `ui_theme.py` 的 `--ahu-*` token 逐项一致：
+#    ① `ui_theme.py` 的 CSS  → 喂**我们自己写的 HTML**
+#    ② 本文件               → 喂**Streamlit 原生组件**（滑块 / 下拉 / 单选 / 复选框 /
+#                             dataframe / 表单提交按钮 / spinner / 图表 —— 这些由前端
+#                             组件库自己出样式，我们的 CSS 覆盖不到）
+#    ③ 本文件的 `font` 键   → 喂**原生组件的字体**（前端读 `genericFonts.bodyFont`，
+#                             实测作用于 DataFrame / ECharts / vega / ColorPicker）
+#    两处不一致时，同一屏会出现两种主色、两种灰或两种字体。改动任一侧时，
+#    **另一侧必须同步**，并以 `ui_theme.py` 为准（它是权威源）。
+#    `tests/app_test.py::test_theme_unification_static` 会把这条钉成断言。
+
+[theme]
+base = "light"
+
+# —— 主色系（对应 --ahu-blue / --ahu-blue-strong）——
+# ⚠️ 变量名沿用 "blue"，语义已是「品牌主色（天青蓝）」，理由见 ui_theme.py token 段。
+# ⚠️⚠️ 第 56 轮关键分工（**必读**）：ui_theme.py 把主色拆成两档 ——
+#    ① --ahu-blue        #0284C7  白底 4.10  ⇒ **底色/图形**专用（按钮底、Logo、圆点）
+#    ② --ahu-blue-strong #0369A1  白底 5.93  ⇒ **文字**专用（链接、选中文字、白字底）
+#    原生组件在这三键上渲染的多是**文字/控件主色**（滑块、聚焦边、链接、
+#    选中项文字），且 Streamlit 无法为"同一主色的文字与底色"分别指定 ⇒
+#    统一取**可读的那一档** #0369A1（同色相，肉眼与 #0284C7 几乎无差）。
+#    `tests/app_test.py::test_theme_unification_static` 会核对两边同源。
+primaryColor = "#0369A1"          # --ahu-blue-strong：原生主按钮 / 滑块 / 选中态 / 聚焦边
+blueColor = "#0369A1"             # 原生"蓝"语义色（同主色深阶，避免出现第三种主色）
+linkColor = "#0369A1"             # --ahu-blue-strong：正文链接（文字，须过 AA 4.5）
+
+# —— 面色（对应 --ahu-canvas / --ahu-side / --ahu-surface）——
+# ⚠️ 2026-11-28 页底由 teal-50 #F0FDFA **改回纯白**（用户两次实测反馈）：
+#    「类似首页的这种大面积背景还是原来的白色吧，现在这种浅绿色眼睛看着不舒服」
+#    「不行这绿色好难受，全部改成白底黑字」。
+#    判定 = 主观体验（大面积极弱偏色在长时阅读下更累），非可读性缺陷；
+#    **用户体感优先于配色体系的形式一致性**。
+# ⚠️ 第 56 轮「去祭奠感」：**页底仍保留纯白**（大面积不动），
+#    只把**侧栏**由纯白换成极淡暖白 #FAFAF8 —— 即用户口径的
+#    「侧栏 / 卡片槽位带极淡米黄」。两者近乎同色，边界仍靠 borderColor。
+backgroundColor = "#FFFFFF"       # --ahu-canvas：页面整体底色（纯白，本轮不动）
+secondaryBackgroundColor = "#FAFAF8"   # --ahu-side：侧栏背景（极淡暖白）
+
+# —— 文字（对应 --ahu-ink / --ahu-ink-2）——
+textColor = "#1F2328"             # --ahu-ink：主文字（暖黑，五底最差 14.73:1）
+# Streamlit 的 grayColor 对应弱化元信息文字 → --ahu-ink-2
+grayColor = "#57534E"             # --ahu-ink-2：次级文字（暖灰，五底最差 7.11:1）
+#
+# ⚠️ 本文件两处文字色**必须**跟着 ui_theme.py 改，原因见开头"三轨样式源"。
+#    2026-11-28 第 54 轮：第三次 #111111→#134E4A（teal）；第四次 #134E4A→#111111
+#    （用户否决绿系）、#475569→#5A6170。
+#    第 56 轮（去"祭奠感"）：**冷灰换暖灰** —— #111111→#1F2328、#5A6170→#57534E。
+
+# —— 边框（对应 --ahu-line）——
+borderColor = "#E7E5E4"           # --ahu-line：分隔线（暖灰，白底 1.26 —— 可见但不抢视线）
+
+# —— 圆角（对应 --ahu-radius）——
+# 原生组件的圆角由这里统一给；我们自写卡片的圆角走 CSS 的 var(--ahu-radius)。
+# 两者取同一值（10px），避免"原生控件 8px / 自写卡片 10px"的细微割裂。
+# 方案 §二：「卡片 10–12px；输入框和按钮 8px」→ 取 10px 为统一基准。
+baseRadius = "10px"
+
+# —— 代码块（对应 --ahu-surface-2 / --ahu-blue）——
+codeBackgroundColor = "#F7F7F5"   # --ahu-surface-2：与次级面同色（暖灰）
+codeTextColor = "#1F2328"         # --ahu-ink：暖黑（与主文字同源，白底 15.80:1）
+# ⚠️ 刻意**不给代码块绿底绿字**：上一版是 #E8F1F4 / #115E59，
+#    用户否决后统一走中性灰面 + 近黑字。
+
+# —— 字体（对应 --ahu-font-sans）——
+# 方案 §二只要求「中文优先系统默认无衬线」；skill 推荐 Plus Jakarta Sans。
+# 采取**渐进增强**：装了 Plus Jakarta Sans 就用，没装自动回退系统字栈。
+# ⚠️ 刻意**不写 `<family>:<css_url>` 形式**（那是 Streamlit 的外链字体写法）：
+#    交付形态是公网链接、评委在弱网/离线环境自跑，`@import`/外链 CSS 会 FOIT
+#    阻塞首屏。故这里只给**本地栈**，与 ui_theme.py 的 --ahu-font-sans 逐项同值。
+# ⚠️ 必须把中文字体放在西文字体**之后**：Plus Jakarta Sans 无 CJK 字形，
+#    浏览器按字符逐字回退，故中文自动落到 "Microsoft YaHei"/"PingFang SC"。
+font = "Plus Jakarta Sans, system-ui, -apple-system, Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI, Microsoft YaHei, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif"
+codeFont = "ui-monospace, SFMono-Regular, Cascadia Mono, Consolas, Liberation Mono, monospace"
+
+[server]
+# —— 单份上传上限（2026-12-02 公网部署）——
+# ⚠️ 这是本文件里**唯一的"运行参数"**，破了开头"不放运行参数"的自家规矩，理由：
+#    ① Streamlit 的上限是**两处**决定的 —— 前端组件参数（`st.file_uploader`
+#       的 `max_upload_size`）与**服务器端** `server.maxUploadSize`（默认 200）。
+#       只改前端不改这里，"界面写 50MB、实际能塞 200MB"的错位还在；
+#    ② 这个值必须**本地与公网同口径**：本地 50、公网 200 的话，一份本地能入库
+#       的资料到了公网会被静默截断，而截断发生在读取阶段，排查起来极费时间；
+#    ③ 它**不影响 START_APP.bat 的启动行为**（原规矩担心的就是这件事）。
+# 取值 50 与 `app/utils/file_validation.MAX_UPLOAD_MB`、知识库页上传框、
+# 对话框附件上限**同源**（配置键 MAX_UPLOAD_MB）；公网实例内存有限，
+# 一份超大 PDF 拖垮的是同一实例上所有人的页面。
+maxUploadSize = 50
+
+[client]
+# —— 隐藏 Deploy 按钮（任务书 §五 中文化清单点名 "Deploy"）——
+# "viewer" 语义 = 隐藏开发者选项，包括 rerun / clear cache / **deploy** 按钮。
+# ⚠️ 用**官方配置项**而非 CSS 隐藏或 JS 篡改 DOM：Deploy 按钮由 Streamlit
+#    前端直接渲染，CSS 能藏但不稳（升级即失效）；这是官方为此提供的开关。
+# ⚠️ 刻意**不选 "minimal"**：那会连主题选择器等查看器选项一起藏掉，
+#    超出任务书要求（任务书只点名 Deploy 等英文文案，未要求砍掉查看器功能）。
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "manifest_version": "5A-4+deploy-demo",
+  "generated_at": "2026-11-19",
+  "last_revised_at": "2026-11-22",
+  "description": "开箱即用种子知识库的资料清单（静态信息）。仅登记资料身份、来源、许可与分类；实际导入状态一律记录在 seed_state.json，两者职责不重复。",
+  "status_note": "本清单为「候选清单」：登记候选资料的身份、来源、许可与分类。license 字段为逐份核实结果；未完成核实的项一律标 pending 或 pending_pdf_notice，不凭机构性质推断，也不得在未核对 PDF 内页 Notice 之前认定「完全通过」。**另有 `removed_by_user`**：许可已核实为允许再分发，但按用户指令移除、不再收集 —— 与 `rejected`（许可不允许）是两个不同的原因，不得混用。",
+  "revision_note": "5A-4（2026-11-22）：① 新增状态 `removed_by_user`（许可允许再分发、但按用户指令移除，不再收集）；② 把 6 份英文资料（seed-mat-001/mat-002/bio-001/bio-002/exp-001/exp-002）由 `verified` 改为 `removed_by_user` —— 用户指令「全删 openstax 和其它英文资料，不再深挖」，其中 3 份（mat-001/mat-002/exp-001）此前已真实入库、后经 `kb.remove_files()` 从知识库删除，另 3 份尚未入库；③ 同步删除 seed/files/ 下 3 个英文 PDF 正文；④ 这 6 份的 license 字段**一律未动**（许可事实未变，仍为 CC BY / CC BY-NC 系列，改动仅限 `verification.status`）。**注意**：这是「不再收集」而不是「许可不允许」——`rejected` 词条描述的是后者，两者不得混用。 | 5A-3（2026-11-20）：① 修正 seed-exp-001 的范围声明与实际不符 —— 原 title/container 写 \"Chapter 1.5 Experimental Design and Ethics\"（单节），但 download_url 指向整本教材，实测 847 页。现 title/container/scope 如实改为**整本教材**，并补登记实测页数 pages=847；② 同步把 filename_planned 由 ...-experimental-design.pdf 改为 ...-full-textbook.pdf（磁盘文件同步重命名，内容 SHA256 未变 a79a953b…），避免清单与实际文件失联；③ 许可、下载 URL、ISBN、作者等已验证字段一律未动。 | 5A-2（2026-11-19）：① 把 seed-data-001 由 NIST/SEMATECH e-Handbook of Statistical Methods 换为 NIST Technical Note 1297（1994 Edition）——原候选系 NIST 与私营联合体 SEMATECH 的合作作品，无法确认可再分发；② 新增 pending_pdf_notice 状态；③ seed-saf-001 同步由 verified 改为 pending_pdf_notice；④ seed-bio-002 补齐「正式出版版本存在」的核实结论与页码差异警示。其余 6 项 seed_id 与身份未动。",
+  "verification_status_vocabulary": {
+    "verified": "许可依据已逐字核对，且不依赖任何「下载后才能查看」的材料。可入库。",
+    "pending_pdf_notice": "许可依据已初步核实（作者身份、版本、权利条款），但**必须先下载并核对 PDF 内页 Notice**（含第三方素材例外）才能最终确认。核对完成前不得认定为通过、不得入库。",
+    "pending": "尚无任何可依据的许可信息，暂不可用。",
+    "rejected": "已核实为不允许再分发，弃用。",
+    "removed_by_user": "许可本身允许再分发（**不因许可问题弃用**），但已按用户指令从知识库移除、不再收集：正文文件已删除、条目保留以记录「曾经候选过」。**不得重新下载、不得重新入库**。"
+  },
+  "categories": {
+    "materials": "材料科学",
+    "biomaterials": "生物材料",
+    "experiment": "实验设计",
+    "safety": "实验室安全",
+    "data": "科研数据分析",
+    "demo": "随仓库分发的项目自撰演示资料"
+  },
+  "category_quota": {
+    "materials": 2,
+    "biomaterials": 2,
+    "experiment": 2,
+    "safety": 1,
+    "data": 1
+  },
+  "content_fingerprint_scheme": {
+    "algorithm": "sha256",
+    "applies_to": "资料正文字节（下载后计算）",
+    "purpose": "阶段 5B 文档身份——区分内容指纹 / doc_id / chunk_id，三者不得合并",
+    "value_stored_in": "seed_state.json → entries.<seed_id>.content_sha256",
+    "value_in_manifest": null,
+    "note": "manifest 只声明指纹方案（不存值），值属实际状态，避免与 seed_state 职责重复。"
+  },
+  "entries": [
+    {
+      "seed_id": "seed-mat-001",
+      "category": "materials",
+      "title": "The Reuse of Biomass and Industrial Waste in Biocomposite Construction Materials for Decreasing Natural Resource Use and Mitigating the Environmental Impact of the Construction Industry: A Review",
+      "title_zh": "生物质与工业废料在生物复合建筑材料中的再利用综述",
+      "authors": [
+        "Iwona Ryłko-Polak",
+        "Wojciech Komala",
+        "Andrzej Białowiec"
+      ],
+      "institution": "Wrocław University of Environmental and Life Sciences",
+      "publisher": "MDPI (Materials)",
+      "container": "Materials 2022, 15(12), 4078",
+      "year": 2022,
+      "published_date": "2022-06-08",
+      "version": "version of record",
+      "doi": "10.3390/ma15124078",
+      "source_url": "https://www.mdpi.com/1996-1944/15/12/4078",
+      "download_url": "https://res.mdpi.com/d_attachment/materials/materials-15-04078/article_deploy/materials-15-04078.pdf",
+      "alternate_download_url": "https://www.mdpi.com/1996-1944/15/12/4078/pdf",
+      "filename_planned": "materials-2022-15-4078-biomass-industrial-waste-biocomposite-review.pdf",
+      "format": "pdf",
+      "language": "en",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "noncommercial": false,
+        "sharealike": false,
+        "redistribution_allowed": true,
+        "evidence": "出版方 PDF 版权页原文：\"Copyright: © 2022 by the authors. Licensee MDPI, Basel, Switzerland. This article is an open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license (https://creativecommons.org/licenses/by/4.0/).\""
+      },
+      "verification": {
+        "status": "removed_by_user",
+        "confidence": "high",
+        "method": "出版方 PDF 正文版权页逐字核对",
+        "verified_at": "2026-11-19",
+        "removed_at": "2026-11-22",
+        "removed_reason": "用户指令「全删 openstax 和其它英文资料，不再深挖」。许可本身为 CC BY 4.0（允许再分发），**非因许可问题弃用**。此文此前已入库（212 块），2026-11-22 经 kb.remove_files() 从知识库删除。",
+        "license_conclusion_unchanged": true
+      },
+      "obtained_at": null,
+      "notes": "【已移除·不再收集】允许再分发（CC BY 仅要求署名），但按用户指令移除。正文文件已从 seed/files/ 删除，不得重新下载、不得重新入库。"
+    },
+    {
+      "seed_id": "seed-mat-002",
+      "category": "materials",
+      "title": "Alternative Materials from Agro-Industry for Wood Panel Manufacturing—A Review",
+      "title_zh": "农工业副产品作为人造板替代原料综述（含秸秆/茎秆纤维特性与化学组成）",
+      "authors": [
+        "Nicolas Neitzel",
+        "Reza Hosseinpourpia",
+        "Thomas Walther",
+        "Stergios Adamopoulos"
+      ],
+      "institution": "Linnaeus University; Swedish University of Agricultural Sciences",
+      "publisher": "MDPI (Materials)",
+      "container": "Materials 2022, 15(13), 4542",
+      "year": 2022,
+      "published_date": "2022-06-28",
+      "version": "version of record",
+      "doi": "10.3390/ma15134542",
+      "pmcid": "PMC9267879",
+      "pmid": "35806665",
+      "source_url": "https://www.mdpi.com/1996-1944/15/13/4542",
+      "download_url": "https://res.mdpi.com/d_attachment/materials/materials-15-04542/article_deploy/materials-15-04542.pdf",
+      "alternate_download_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9267879/pdf/materials-15-04542.pdf",
+      "filename_planned": "materials-2022-15-4542-agro-industry-alternative-materials-review.pdf",
+      "format": "pdf",
+      "language": "en",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "noncommercial": false,
+        "sharealike": false,
+        "redistribution_allowed": true,
+        "evidence": "出版方 PDF 版权页原文：\"Copyright: © 2022 by the authors. Licensee MDPI, Basel, Switzerland. This article is an open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license (https://creativecommons.org/licenses/by/4.0/).\""
+      },
+      "verification": {
+        "status": "removed_by_user",
+        "confidence": "high",
+        "method": "出版方 PDF（PMC 镜像）版权页逐字核对",
+        "verified_at": "2026-11-19",
+        "removed_at": "2026-11-22",
+        "removed_reason": "用户指令「全删 openstax 和其它英文资料，不再深挖」。许可本身为 CC BY 4.0（允许再分发），**非因许可问题弃用**。此文此前已入库（193 块），2026-11-22 经 kb.remove_files() 从知识库删除。",
+        "license_conclusion_unchanged": true
+      },
+      "obtained_at": null,
+      "notes": "【已移除·不再收集】允许再分发（CC BY 仅要求署名），但按用户指令移除。正文文件已从 seed/files/ 删除，不得重新下载、不得重新入库。"
+    },
+    {
+      "seed_id": "seed-bio-001",
+      "category": "biomaterials",
+      "title": "Harnessing microbial wealth for lignocellulose biomass valorization through secretomics: a review",
+      "title_zh": "通过分泌组学利用微生物资源实现木质纤维素生物质增值综述",
+      "authors": [
+        "Sivasamy Sethupathy",
+        "Gabriel Murillo Morales",
+        "Yixuan Li",
+        "Yongli Wang",
+        "Jianxiong Jiang",
+        "Jianzhong Sun",
+        "Daochen Zhu"
+      ],
+      "institution": "Jiangsu University (Biofuels Institute, School of Environment and Safety Engineering)",
+      "publisher": "Biotechnology for Biofuels (BMC/Springer Nature)",
+      "container": "Biotechnology for Biofuels 2021, 14:154",
+      "year": 2021,
+      "published_date": "2021-07-05",
+      "version": "version of record",
+      "doi": "10.1186/s13068-021-02006-9",
+      "pmcid": "PMC8256616",
+      "pmid": "34225772",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8256616",
+      "download_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8256616/pdf/13068_2021_Article_2006.pdf",
+      "filename_planned": "biotechnol-biofuels-2021-14-154-secretomics-review.pdf",
+      "download_note": "PMC 对部分网络环境返回 403；若下载失败，可在浏览器中打开 source_url 手动下载后放入 seed/files/ 并点击界面「重新检测」。",
+      "format": "pdf",
+      "language": "en",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "noncommercial": false,
+        "sharealike": false,
+        "redistribution_allowed": true,
+        "evidence": "PMC 文章版权声明原文：\"© The Author(s) 2021 Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source...\""
+      },
+      "verification": {
+        "status": "removed_by_user",
+        "confidence": "high",
+        "method": "PMC 版权与许可区块逐字核对",
+        "verified_at": "2026-11-19",
+        "removed_at": "2026-11-22",
+        "removed_reason": "用户指令「全删 openstax 和其它英文资料，不再深挖」。许可本身为 CC BY 4.0（允许再分发），**非因许可问题弃用**。此文**从未入库**（正文文件从未下载到 seed/files/），故无需从知识库删除。",
+        "license_conclusion_unchanged": true
+      },
+      "obtained_at": null,
+      "notes": "【已移除·不再收集】允许再分发（CC BY 仅要求署名）。与秸秆降解菌筛选主题相关，但按用户指令移除。不得重新下载、不得重新入库。"
+    },
+    {
+      "seed_id": "seed-bio-002",
+      "category": "biomaterials",
+      "title": "Lignocellulose degradation mechanisms across the Tree of Life",
+      "title_zh": "生命之树中的木质纤维素降解机制",
+      "authors": [
+        "Simon M Cragg",
+        "Gregg T Beckham",
+        "Neil D Bruce",
+        "Timothy DH Bugg",
+        "Daniel L Distel",
+        "Paul Dupree",
+        "Amaia Green Etxabe",
+        "Barry S Goodell",
+        "Jody Jellison",
+        "John E McGeehan",
+        "Simon J McQueen-Mason",
+        "Kirk Schnorr",
+        "Paul H Walton",
+        "Joy EM Watts",
+        "Martin Zimmer"
+      ],
+      "institution": "University of Portsmouth; NREL; University of York; University of Warwick 等",
+      "publisher": "Current Opinion in Chemical Biology (Elsevier)",
+      "container": "Current Opinion in Chemical Biology 2015, 29:108-119",
+      "year": 2015,
+      "published_date": "2015-12",
+      "version": "author manuscript (HHS Public Access, 存于 PMC)",
+      "preferred_version": "version of record (Elsevier 正式出版版)",
+      "doi": "10.1016/j.cbpa.2015.10.018",
+      "pmcid": "PMC7571853",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7571853/",
+      "download_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7571853/pdf/nihms891299.pdf",
+      "vor_download_url": "https://www.sciencedirect.com/science/article/pii/S1367593115001246/pdfft",
+      "filename_planned": "curr-opin-chem-biol-2015-29-108-lignocellulose-degradation-review.pdf",
+      "format": "pdf",
+      "language": "en",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "noncommercial": false,
+        "sharealike": false,
+        "redistribution_allowed": true,
+        "evidence": "PMC 作者稿 PDF 原文：\"This is an open access article under the CC BY license (http://creativecommons.org/licenses/by/4.0/).\"；**正式出版版同样为 CC BY 4.0** —— 出版方 Elsevier 在 Crossref 登记的许可字段明确标注 content-version 为 \"vor\"（version of record）、URL 为 http://creativecommons.org/licenses/by/4.0/，另有 TDM 条款两条。该登记为出版方一手元数据，非第三方转述。"
+      },
+      "verification": {
+        "status": "removed_by_user",
+        "confidence": "medium",
+        "method": "① PMC 作者稿 PDF 许可声明逐字核对；② 正式出版版许可经出版方 Crossref 元数据核对（vor 标签 + CC BY 4.0）；③ 正式版页码经 Crossref/机构库核对为 108-119",
+        "verified_at": "2026-11-19",
+        "removed_at": "2026-11-22",
+        "removed_reason": "用户指令「全删 openstax 和其它英文资料，不再深挖」。许可本身为 CC BY 4.0（允许再分发），**非因许可问题弃用**。此文**从未入库**（作者稿正文文件从未下载到 seed/files/），故无需从知识库删除。",
+        "license_conclusion_unchanged": true,
+        "caveat": "原 `caveat` 记录「本轮实际使用作者稿件、正式版 PDF 未取得」——该结论**在移除时点依然成立且未变**，但因整条资料已按用户指令移除，不再具有后续处置意义，故仅保留原结论、不再驱动任何动作。"
+      },
+      "version_of_record": {
+        "exists": true,
+        "publisher": "Elsevier Ltd",
+        "container": "Current Opinion in Chemical Biology 2015, 29:108-119",
+        "doi": "10.1016/j.cbpa.2015.10.018",
+        "volume": 29,
+        "pages": "108-119",
+        "published": "2015-12",
+        "license": "CC BY 4.0",
+        "license_evidence": "Crossref 该 DOI 的 license 数组含 {\"URL\": \"http://creativecommons.org/licenses/by/4.0/\", \"content-version\": \"vor\", \"delay-in-days\": 0}",
+        "copyright_notice": "Copyright © 2015 The Authors. Published by Elsevier Ltd.",
+        "verified_via": "Crossref API（10.1016/j.cbpa.2015.10.018）+ University of Portsmouth 机构库条目",
+        "verified_at": "2026-11-19",
+        "file_available": false,
+        "file_unavailable_reason": "ScienceDirect pdfft 端点在当前网络环境返回 HTTP 403（反爬/机构订阅限制）。若用户在能访问 ScienceDirect 的网络中（如校园网 VPN），可在浏览器下载正式版 PDF 放入 seed/files/ 后重新检测。"
+      },
+      "version_used": "author manuscript (HHS Public Access, NIHMSID NIHMS891299, 存于 PMC，2020-10-19 起可用)",
+      "version_choice_note": "**优先采用正式出版版的既定方针未变**，但本轮**未擅自替换**：正式版的许可（CC BY 4.0）与页码（108-119）均已核实通过，唯一障碍是正式版 **PDF 文件本身无法取得**。按「许可或文件来源不明确则保留作者稿」的纪律，本轮继续使用作者稿件。一旦正式版 PDF 可得，应换为正式版——届时 `page_number_warning` 解除。",
+      "page_number_warning": "**本轮实际使用的作者稿件页码 ≠ 正式出版版页码**（正式版为 108-119）。本知识库引用该资料时，页码只能标为「作者稿页码」，**不得冒充** Curr Opin Chem Biol 29:108-119 的正式页码。",
+      "obtained_at": null,
+      "notes": "【已移除·不再收集】允许再分发（CC BY 仅要求署名）。与秸秆降解主题相关。两项版本许可一致（均 CC BY 4.0），差异只在页码与排版。按用户指令移除，不得重新下载、不得重新入库。"
+    },
+    {
+      "seed_id": "seed-exp-001",
+      "category": "experiment",
+      "title": "Introductory Statistics 2e",
+      "title_zh": "统计学导论 第2版（整本教材）",
+      "authors": [
+        "Barbara Illowsky",
+        "Susan Dean"
+      ],
+      "institution": "OpenStax, Rice University",
+      "publisher": "OpenStax (Rice University)",
+      "container": "OpenStax Introductory Statistics 2e — full textbook (PDF edition, complete book)",
+      "year": 2023,
+      "published_date": "2023-12-13",
+      "version": "2e (web/PDF edition; web version last updated 2026-07-07; 本项登记范围为整本教材，非单节抽取)",
+      "scope": "full textbook (整本教材，非章节节选；正文 PDF 实测 847 页)",
+      "isbn": {
+        "digital_pdf": "978-1-961584-32-7",
+        "color_print": "978-1-711472-57-7",
+        "bw_print": "978-1-711472-58-4"
+      },
+      "source_url": "https://openstax.org/details/books/introductory-statistics-2e",
+      "download_url": "https://assets.openstax.org/oscms-prodcms/media/documents/introductory-statistics-2e_-_WEB.pdf",
+      "filename_planned": "openstax-introductory-statistics-2e-full-textbook.pdf",
+      "format": "pdf",
+      "language": "en",
+      "license": {
+        "name": "CC BY-NC-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "noncommercial": true,
+        "sharealike": true,
+        "redistribution_allowed": true,
+        "evidence": "出版方 PDF 前言与官方书页原文：\"Introductory Statistics 2e is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY NC-SA) license, which means that you can non-commercially distribute, remix, and build upon the content, as long as you provide attribution to OpenStax and its content contributors, and distribute all derivatives under the same license.\"",
+        "conflict_note": "部分第三方 OER 镜像页面将本书标为 CC BY 4.0。经与出版方官方 PDF 前言及官方书页比对，本清单以出版方标注的 CC BY-NC-SA 4.0 为准。"
+      },
+      "verification": {
+        "status": "removed_by_user",
+        "confidence": "high",
+        "method": "出版方官方 PDF 前言 + 官方书页逐字核对，并处理了第三方镜像的许可标注冲突",
+        "verified_at": "2026-11-19",
+        "removed_at": "2026-11-22",
+        "removed_reason": "用户指令「全删 openstax 和其它英文资料，不再深挖」（openstax 被点名）。许可为 CC BY-NC-SA 4.0，允许非商业再分发，**非因许可问题弃用**。此文此前已入库（3201 块），2026-11-22 经 kb.remove_files() 从知识库删除。",
+        "license_conclusion_unchanged": true
+      },
+      "pages": 847,
+      "obtained_at": null,
+      "notes": "【已移除·不再收集】原含非商业（NC）与相同方式共享（SA）限制。按用户指令移除，正文文件已从 seed/files/ 删除，不得重新下载、不得重新入库。"
+    },
+    {
+      "seed_id": "seed-exp-002",
+      "category": "experiment",
+      "title": "Understanding Statistics and Experimental Design: How to Not Lie with Statistics",
+      "title_zh": "理解统计与实验设计：如何不滥用统计",
+      "authors": [
+        "Michael H. Herzog",
+        "Gregory Francis",
+        "Aaron Clarke"
+      ],
+      "institution": "EPFL; Purdue University; Bilkent University",
+      "publisher": "Springer Cham (Learning Materials in Biosciences)",
+      "container": "Learning Materials in Biosciences, 1st edition",
+      "year": 2019,
+      "published_date": "2019-08-13",
+      "version": "1st edition (open access)",
+      "doi": "10.1007/978-3-030-03499-3",
+      "isbn": {
+        "ebook": "978-3-030-03499-3",
+        "softcover": "978-3-030-03498-6"
+      },
+      "pages": 142,
+      "source_url": "https://link.springer.com/book/10.1007/978-3-030-03499-3",
+      "download_url": "https://link.springer.com/content/pdf/10.1007/978-3-030-03499-3.pdf",
+      "filename_planned": "springer-2019-understanding-statistics-experimental-design.pdf",
+      "format": "pdf",
+      "language": "en",
+      "license": {
+        "name": "CC BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "noncommercial": true,
+        "sharealike": false,
+        "redistribution_allowed": true,
+        "evidence": "出版方 PDF 版权页原文：\"This book is an open access publication. © The Editor(s) (if applicable) and The Author(s) 2019. Open Access This book is licensed under the terms of the Creative Commons Attribution-NonCommercial 4.0 International License (http://creativecommons.org/licenses/by-nc/4.0/), which permits any noncommercial use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source...\""
+      },
+      "verification": {
+        "status": "removed_by_user",
+        "confidence": "high",
+        "method": "出版方 PDF 版权页逐字核对",
+        "verified_at": "2026-11-19",
+        "removed_at": "2026-11-22",
+        "removed_reason": "用户指令「全删 openstax 和其它英文资料，不再深挖」。许可本身为 CC BY-NC 4.0（允许非商业再分发），**非因许可问题弃用**。此文**从未入库**（正文文件从未下载到 seed/files/），故无需从知识库删除。",
+        "license_conclusion_unchanged": true
+      },
+      "obtained_at": null,
+      "notes": "【已移除·不再收集】原含非商业（NC）限制：非商业用途可再分发；无 ShareAlike 要求。按用户指令移除，不得重新下载、不得重新入库。"
+    },
+    {
+      "seed_id": "seed-saf-001",
+      "category": "safety",
+      "title": "Biosafety in Microbiological and Biomedical Laboratories, 6th Edition (BMBL)",
+      "title_zh": "微生物与生物医学实验室生物安全（第6版）",
+      "authors": [
+        "Paul J. Meechan",
+        "Jeffrey Potts"
+      ],
+      "institution": "Centers for Disease Control and Prevention (CDC); National Institutes of Health (NIH)",
+      "publisher": "CDC",
+      "container": "BMBL 6th ed., 604 pdf pages (revised June 2020)",
+      "year": 2020,
+      "published_date": "2020-06",
+      "version": "6th edition",
+      "source_url": "https://stacks.cdc.gov/view/cdc/97733",
+      "download_url": "https://stacks.cdc.gov/view/cdc/97733/cdc_97733_DS1.pdf",
+      "filename_planned": "cdc-nih-bmbl-6th-edition-2020.pdf",
+      "format": "pdf",
+      "language": "en",
+      "license": {
+        "name": "Public Domain (US)",
+        "url": null,
+        "noncommercial": false,
+        "sharealike": false,
+        "redistribution_allowed": null,
+        "evidence": "CDC Stacks 文献详情页权利标注字段原文：\"Public Domain\"（文献日期 2020/06/01）。",
+        "institution_note": "此项并非「因 CDC 是政府机构所以推断为公有领域」，而是依据 CDC Stacks 对该文献的显式权利标注。",
+        "redistribution_note": "归入 pending_pdf_notice 期间，再分发权限暂不置为 true：CDC Stacks 的权利标注针对的是该文献整体，是否含第三方享有单独版权的图表/照片，只能从 PDF 内页获知。"
+      },
+      "verification": {
+        "status": "pending_pdf_notice",
+        "confidence": "medium",
+        "method": "CDC Stacks 文献详情页权利字段核对（**尚未**下载并核对 PDF 内页 Notices）",
+        "verified_at": "2026-11-19",
+        "caveat": "CDC Stacks 标注为 Public Domain 是较强依据，但该文献为多方参与编制的大型技术文件，第三方转载图表可能另有版权。故在核对 PDF 内页之前，**不得认定为「完全通过」，不得入库**。",
+        "required_check": [
+          "核对 PDF 首页与内页是否存在版权声明或 Notices 页",
+          "逐项核查第三方图片、照片、表格的单独版权标注与致谢来源",
+          "确认 CDC/NIH 联合署名下是否存在任一方的额外使用条款"
+        ]
+      },
+      "obtained_at": null,
+      "notes": "含实验室生物安全等级（BSL-1~4）判据与病原体清单，可直接支撑科研方案的生物安全核查。**保留**，待下载后完成内页 Notice 核查再定许可结论。"
+    },
+    {
+      "seed_id": "seed-data-001",
+      "category": "data",
+      "title": "Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+      "title_zh": "NIST 测量结果不确定度的评定与表示指南（NIST Technical Note 1297，1994 年版）",
+      "authors": [
+        "Barry N. Taylor",
+        "Chris E. Kuyatt"
+      ],
+      "institution": "National Institute of Standards and Technology (NIST), Physics Laboratory, Gaithersburg, MD",
+      "publisher": "National Institute of Standards and Technology (printed by U.S. Government Printing Office)",
+      "container": "NIST Technical Note 1297, 1994 Edition (Supersedes NIST Technical Note 1297, January 1993)",
+      "year": 1994,
+      "published_date": "1994-09",
+      "version": "1994 Edition (supersedes the January 1993 edition)",
+      "doi": "10.6028/NIST.TN.1297",
+      "report_number": "NIST TN 1297",
+      "source_url": "https://www.nist.gov/pml/nist-technical-note-1297",
+      "download_url": "https://nvlpubs.nist.gov/nistpubs/legacy/tn/nbstechnicalnote1297.pdf",
+      "alternate_download_url": "https://physics.nist.gov/cuu/pdf/tn1297.pdf",
+      "filename_planned": "nist-tn-1297-1994-evaluating-expressing-uncertainty.pdf",
+      "format": "pdf",
+      "language": "en",
+      "license": {
+        "name": "Public Domain (US)",
+        "url": "https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-and-technical-series-publications",
+        "noncommercial": false,
+        "sharealike": false,
+        "redistribution_allowed": null,
+        "evidence": "① 作者身份：两位作者 Barry N. Taylor 与 Chris E. Kuyatt 在封面与题名页均署名「Physics Laboratory, National Institute of Standards and Technology, Gaithersburg, MD 20899-0001」，属 NIST 员工。② 适用政策（NIST 官方版权页逐字）：\"Works authored by NIST employees are not subject to Copyright protection within the United States; foreign rights are reserved. To the extent NIST may assert rights outside of the United States, the public is granted the non-exclusive, perpetual, paid-up, royalty-free, worldwide right to reprint works in all formats including print, electronically, and online, and in all subsequent editions, and derivative works.\"",
+        "residual_risk": "同一 NIST 版权页亦逐字声明：\"Some works published by NIST may have been written by third parties and may be subject to copyright protection.\" 本文献正文引用了 ISO Guide 的内容并含若干图表，是否含第三方享有版权的素材，只能通过下载后核对 PDF 内页 Notice 确定。",
+        "redistribution_note": "归入 pending_pdf_notice 期间，再分发权限暂不置为 true：依 NIST 政策自身逻辑，「员工作品」与「第三方素材」须分开判断，而第三方素材的排除范围只能从 PDF 内页获知。"
+      },
+      "verification": {
+        "status": "pending_pdf_notice",
+        "confidence": "medium",
+        "method": "已核实：官方书目页（标题 / 作者 / 机构 / 版本 / DOI / 报告号 / 页数）+ NIST Technical Series 版权政策逐字核对；**尚未**下载并核对 PDF 内页 Notice",
+        "verified_at": "2026-11-19",
+        "caveat": "作者为 NIST 员工，且 NIST 政策明确其员工作品在美国不受版权保护——这是较强依据；但同一政策亦声明可能存在第三方享有版权的素材。故在核对 PDF 内页 Notice 之前，**不得认定为「完全通过」，不得入库**。",
+        "required_check": [
+          "核对 PDF 封面与内页是否存在版权声明或 Notices 页",
+          "核查图表与附录（含引用 ISO Guide 的段落）是否含第三方素材及其单独版权声明",
+          "确认是否存在 GPO 销售 / 发行条款对本电子版构成额外限制"
+        ]
+      },
+      "obtained_at": null,
+      "notes": "**替换**原候选 NIST/SEMATECH e-Handbook of Statistical Methods——该手册系 NIST 与私营联合体 SEMATECH 的**合作作品**，无法确认可再分发。本篇为 NIST Technical Note（技术系列，员工作品），题材契合「科研数据分析」中的测量不确定度评定与表示，是实验数据报告方法的直接依据。"
+    },
+    {
+      "seed_id": "demo-001",
+      "category": "demo",
+      "title": "AAU Research AI 演示资料：作物营养与产量形成要点（项目自撰）",
+      "title_zh": "作物营养与产量形成要点（项目自撰演示资料）",
+      "authors": [
+        "AAU Research AI 项目组"
+      ],
+      "institution": "本项目自撰",
+      "publisher": "AAU Research AI 项目自撰，随部署仓库分发",
+      "container": "demo-001-aau-demo-sample.md（约 8 KB 纯文本，随仓库分发）",
+      "year": 2026,
+      "published_date": "2026-12-02",
+      "version": "1.0",
+      "source_url": null,
+      "download_url": "",
+      "filename_planned": "demo-001-aau-demo-sample.md",
+      "format": "md",
+      "language": "zh",
+      "license": {
+        "name": "项目自撰，放弃权利，可自由再分发（CC0-1.0 等效）",
+        "url": null,
+        "status": "verified",
+        "verified_at": "2026-12-02",
+        "verified_by": "项目组",
+        "note": "本项目原创、无第三方版权；仅用于公网演示实例的示例知识库。"
+      },
+      "verification": {
+        "status": "verified",
+        "checked_at": "2026-12-02",
+        "checked_by": "项目组",
+        "method": "自撰内容，逐段核对无第三方引用与数据来源依赖",
+        "note": "随仓库分发，可直接导入；导入仅消耗 1 次嵌入请求。"
+      },
+      "notes": "公网演示实例的示例资料：评委不上传任何文件时，也能体验知识库检索与引用。"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+# AAU Research AI · 本地优先主线依赖
+# 实测环境：Windows / Python 3.11.9 / D:/HuiResearch/.venv
+# 说明：本清单与 .venv 实际安装版本逐项对齐，`pip install -r requirements.txt` 后即可运行。
+#      不含 Docker、FastAPI/HTTP 层、Redis、向量数据库——这些已不在主线上使用。
+
+# ---- 界面 ----
+streamlit==1.67.0
+
+# ---- 模型调用（学校平台 OpenAI 兼容接口 + 硅基流动嵌入）----
+openai==3.54.0
+python-dotenv==1.2.4
+
+# ---- 知识库向量检索（手写余弦，不引入 ChromaDB/FAISS）----
+numpy==2.4.6
+
+# ---- 统计计算（科研数据审查：t 检验 / 单因素方差分析，数字由代码算）----
+scipy==1.17.1
+
+# ---- 文件解析 ----
+pymupdf==2.1
+pandas==3.1.1
+openpyxl==3.1.5
+
+# 注：本地数据库使用 Python 标准库 sqlite3，无需额外安装。
+
+# ---- 云端持久化（P3，**运行时可选**）----
+# 这两个包只会在 AHAU_PERSIST_BACKEND=postgres 时被 `app/cloud/stores.py`
+# 延迟导入（require_psycopg / require_boto3）；本地开发路径永不加载。
+# 之所以仍然写进本清单：Streamlit Cloud 只读仓库根目录的 requirements.txt，
+# 云端安装必须靠它。本地开发者若不想装，可临时注释掉这两行——不影响任何
+# 本地功能与测试（全套 63 套（+2 可选）在本机不装这两个包的状态下通过）。
+#
+# 用下界而不是精确锁定：上面那些包是"与本机 .venv 实测版本对齐"，而这两个
+# 包**本机没装**（也不会装），写精确版本号等于凭空猜一个可能不存在的版本，
+# 那是部署期才会炸的坑。下界是能诚实验证的最小承诺。
+psycopg[binary]>=3.2
+boto3>=1.35

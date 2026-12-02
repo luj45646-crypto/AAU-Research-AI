@@ -1,0 +1,37 @@
+# ---- 依赖与构建产物 ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# ---- 凭据：绝对不进仓库 ----
+env
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+**/secrets.toml
+
+# ---- 运行时数据（本实例按会话隔离，数据写在用户配置目录，不在仓库里）----
+data/
+sessions/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# ---- 历史测试产物（体积巨大，绝不入库）----
+tests/_run/
+
+# ---- 种子资料：只放行随仓库分发的示例文件 ----
+seed/files/*
+!seed/files/.gitkeep
+!seed/files/demo-*
+
+# ---- 系统垃圾 ----
+.DS_Store
+Thumbs.db
+desktop.ini
