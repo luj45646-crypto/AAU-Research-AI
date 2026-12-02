@@ -83,9 +83,18 @@ def render_demo_case() -> None:
     _render_material_table(status)
 
     if status["missing_files"]:
-        st.error("材料不齐全，无法一键载入。请先执行："
-                 "`python scripts/make_demo_materials.py`（生成二进制材料并自检）。")
-        st.caption("系统**不会**自动补齐材料——「看起来齐了」比「明确缺了」更危险。")
+        # ⚠️ 2026-12-02 云端适配（本文件唯一一处刻意偏离开发件）：
+        #    部署件按 JUDGE_DEMO_FLOW.md 的裁剪策略**不含** demo/ 与 scripts/
+        #    （演示案例是本地开发期能力；云端兜底走「种子资料初始化」）。
+        #    原先这里无条件 ``st.error`` + "请先执行 python scripts/make_demo_materials.py"，
+        #    于是评委在知识库页看到的是**一条红色报错 + 一个跑开发脚本的要求** ——
+        #    那是开发期提示，不是产品缺陷，却会让人误判"系统不可用"。
+        #    改为中性说明，并把入口直接指向云端兜底路径。
+        st.info("本页演示案例的材料未随本次部署分发，因此不能一键载入。"
+                "要演示检索与出处引用，请用上方「种子资料初始化」——"
+                "随应用自带一份自撰示例资料，约 5 个文本块、一次嵌入调用。")
+        st.caption("系统**不会**自动补齐材料——「看起来齐了」比「明确缺了」更危险。"
+                   "（开发环境可执行 `python scripts/make_demo_materials.py` 生成并自检。）")
         return
 
     if status["indexed"] is None:
