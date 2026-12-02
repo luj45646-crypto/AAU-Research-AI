@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import queue
 import threading
 import time
@@ -107,6 +108,45 @@ def _stream_timeout(overall: float | None = None):
     _, Timeout = _sdk()
     return Timeout(connect=STREAM_CONNECT_TIMEOUT, read=read,
                    write=STREAM_CONNECT_TIMEOUT, pool=STREAM_CONNECT_TIMEOUT)
+
+#: ---- 非流式请求专用超时（与流式**同源**，但读窗口语义不同）----
+#:
+#: ⚠️ 为什么非流式也必须拆开（2026-12-02 线上故障诊断确认的缺陷）：
+#: 本函数出现之前，``chat()`` 把 ``timeout``（默认 300.0 的**裸 float**）直接交给
+#: ``OpenAI(...)``。SDK/httpx 对单个 float 的处理是**同时赋给四类超时**
+#: （connect / read / write / pool）—— 已实测：
+#:   ``Timeout(300.0) -> connect=300.0 read=300.0 write=300.0 pool=300.0``
+#: 于是**连接**超时也成了 300 秒。只要 TCP 握手被静默丢弃（网关丢包、跨境链路
+#: 被切断、白名单只放行特定源地址），客户端就会死等满 300 秒才报错，而这段时间
+#: 界面只显示"正在思考中"—— 用户只能判定为"卡死"。
+#:
+#: 实测证据（本地"接受连接、永不回包"的静默通道，复现的是真实故障形态）：
+#:   · 非流式 传入 12s  → 实际等待 13.8s（⇒ 没有独立的连接上限）
+#:   · 非流式 **不传**  → **75 秒仍未返回**（生产默认 300，即最长挂 5 分钟）
+#:   · 流式   传入 12s  → 实际等待 12.0s（⇒ 早就有 30s 连接上限）
+#: 即：流式那条路在 2026-11-25 已按 `_stream_timeout` 修好，**非流式漏修了**。
+#: 而 ``chat()`` 才是**第一个被调用的**通道（``plan`` 规划阶段走它，见
+#: ``agent_core`` 的 ``_call_stable``），所以线上"简单问答卡死"首先卡在这里。
+#:
+#: 口径（与流式的差异必须显式，不能混用）：
+#:   · ``connect``：固定取 ``STREAM_CONNECT_TIMEOUT``（30s）—— 握手不该等 5 分钟；
+#:   · ``read``：**保持**传入的 ``overall``（默认 300s）—— 非流式要等"整个响应
+#:     生成完"才返回（见上方 ``DEFAULT_TIMEOUT`` 的 60→180→300 三次上调记录），
+#:     综合阶段的原始证据 prompt 大、思维链长，把读窗口一并压小会把**正常调用**
+#:     误杀成超时。故这里只压连接，不压读。
+#:   · 传入值比 30 小（有人显式调小时）取传入值，尊重显式配置。
+def _sync_timeout(overall: float | None = None):
+    """非流式请求的**细粒度**超时对象（连接短、读窗口长）。"""
+    _, Timeout = _sdk()
+    try:
+        total = float(overall) if overall else float(DEFAULT_TIMEOUT)
+    except (TypeError, ValueError):
+        total = float(DEFAULT_TIMEOUT)
+    return Timeout(connect=min(STREAM_CONNECT_TIMEOUT, total),
+                   read=total,
+                   write=STREAM_CONNECT_TIMEOUT,
+                   pool=STREAM_CONNECT_TIMEOUT)
+
 
 #: ---- 空正文（思维链吃光输出预算）重试的**目标上限** ----
 #:
@@ -460,6 +500,56 @@ def load_configs() -> list[LLMConfig]:
     return configs
 
 
+#: ---- 客户端复用（2026-12-02 首条回答提速）----
+#:
+#: 缺陷：``chat()`` / ``stream_chat()`` 原先是**每次调用都 ``OpenAI(...)``**。
+#: 构造 SDK 客户端会顺带新建一个 ``httpx.Client`` —— 也就是**新的连接池**，
+#: 连一个 TCP 连接都不复用。后果是每个模型请求都要重做一次 TCP + TLS 握手。
+#:
+#: 本项目一轮问答要发 3~4 次请求（规划 / 检索后轮次 / 综合，失败时再加兜底），
+#: 线上是 Streamlit Cloud（海外机房）→ 国内 API（硅基流动）的**跨境链路**，
+#: 单次握手按 RTT 计就是 0.3~1 秒，一轮问答白花 1~4 秒，且这部分**完全不可见**
+#: （它发生在"正在思考中"之前，用户只会觉得"点了没反应"）。
+#:
+#: 复用后：每条通道只握手一次，后续请求走同一连接池（含 keep-alive）。
+#: ⚠️ 缓存键包含 base_url + 模型 + key 指纹 + 四类超时值 ⇒ 改了配置自动换新客户端，
+#:    不会把旧通道的客户端错用到新通道上（多通道 fallback 场景必须如此）。
+_CLIENTS: dict[tuple, object] = {}
+_CLIENTS_LOCK = threading.Lock()
+
+
+def _key_fp(api_key: str) -> str:
+    """Key 指纹：只用于做缓存键，**不保留明文**（避免任何形式的日志泄漏）。"""
+    return hashlib.sha256((api_key or "").encode("utf-8")).hexdigest()[:16]
+
+
+def _timeout_fp(t) -> tuple:
+    """把超时对象摊平成可哈希的四元组。
+
+    ⚠️ 不直接拿 ``httpx.Timeout`` 当字典键：它定义了 ``__eq__`` 却没有
+    ``__hash__``，在 Python 3 里是**不可哈希**的，直接当键会抛 TypeError。
+    """
+    return (getattr(t, "connect", None), getattr(t, "read", None),
+            getattr(t, "write", None), getattr(t, "pool", None))
+
+
+def _client_for(cfg: LLMConfig, timeout_obj):
+    """取（或建）该通道 + 该超时档位的 OpenAI 客户端。
+
+    线程安全：Agent 的步骤在后台线程里跑，多个任务可能并发取同一通道。
+    建客户端本身很快，整个"查缓存 + 建客户端"放在锁里，避免重复构造。
+    """
+    OpenAI, _ = _sdk()
+    key = (cfg.base_url, cfg.model, _key_fp(cfg.api_key), _timeout_fp(timeout_obj))
+    with _CLIENTS_LOCK:
+        client = _CLIENTS.get(key)
+        if client is None:
+            client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key,
+                            timeout=timeout_obj, max_retries=0)
+            _CLIENTS[key] = client
+        return client
+
+
 def active_model() -> str:
     """返回当前主通道的模型名（供界面显示）。"""
     return load_configs()[0].model
@@ -504,9 +594,13 @@ def chat(
         # （1 次真实 + SDK 隐式 2 次），而用户按账本核对会以为只发了一次。
         # 本项目**嵌入侧早已修过同一个坑**（``app/kb.py:_embedding_client`` 注释），
         # 对话通道当时漏了 —— 现补齐，重试一律走本函数显式循环（每条都记账）。
-        OpenAI, _ = _sdk()
-        client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key,
-                        timeout=timeout, max_retries=0)
+        # ⚠️ 非流式也必须用**细粒度**超时（2026-12-02 线上故障修复）：
+        # 原先在这里直接传 ``timeout`` 这个裸 float，SDK/httpx 会把它**同时**赋给
+        # connect / read / write / pool ⇒ **连接超时也成了 300 秒**。只要 TCP 握手
+        # 被静默丢弃（跨境链路、网关丢包、白名单），就在这里死等满 5 分钟，界面全程
+        # 只有"正在思考中" —— 线上"简单问答卡死"的第一现场。
+        # 详见 ``_sync_timeout`` 注释（含静默通道实测：默认值 75 秒仍未返回）。
+        client = _client_for(cfg, _sync_timeout(timeout))
         kwargs = {"model": cfg.model, "messages": messages, "temperature": temperature}
         if max_tokens is not None:
             kwargs["max_tokens"] = max_tokens
@@ -571,9 +665,13 @@ def chat(
                 break
             except Exception as exc:  # noqa: BLE001 - 通道切换需要捕获一切
                 last_error = exc
-                if attempt < DEFAULT_MAX_RETRIES:
-                    time.sleep(1.5 * (attempt + 1))
-                break  # 该通道重试耗尽，切下一条
+                # ⚠️ 此处原有一句 ``time.sleep(1.5 * (attempt + 1))``（2026-12-02 删除）：
+                # 它执行完紧接着就是 ``break``，所以**原地重试从来不会发生**，
+                # 那 1.5 秒是纯粹的空白等待 —— 主通道一失败，用户先白挨 1.5 秒
+                # 才轮到备用通道，而这段时间界面上什么都不显示。
+                # 本项目取向是**快速失败、立即切通道**（连接上限已由
+                # ``_sync_timeout`` 收到 30 秒），保留 sleep 只会推迟"给出明确提示"。
+                break  # 该通道失败，立即切下一条（不做原地重试）
     raise RuntimeError(f"所有模型通道调用失败：{last_error}")
 
 
@@ -650,9 +748,7 @@ def stream_chat(
         # 沿用 ``LLM_TIMEOUT=300`` = 通道断了也要**死等 5 分钟**才报错，
         # 期间界面静止不动、用户只能判定"卡死"（实测白等 300 秒）。
         # 详见 ``_stream_timeout`` 注释（含 300 + 62.87 = 362.87 秒的精确分解）。
-        OpenAI, _ = _sdk()
-        client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key,
-                        timeout=_stream_timeout(timeout), max_retries=0)
+        client = _client_for(cfg, _stream_timeout(timeout))
         buffered: list[str] = []
         # 流式 tool_calls 分片累加器：index → {id, name, arguments}。
         # 用 dict 按 index 归并，因为分片可能交错到达（见函数 docstring）。
