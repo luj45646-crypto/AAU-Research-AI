@@ -439,9 +439,13 @@ SCOPE_QUERY_KEY = "ws"
 #: 「数据仅在当前会话内有效」的界面说明（只写一处，避免多处措辞漂移）。
 #: ⚠️ 纯文本，不带 Markdown 标记：它由 :func:`_render_session_data_notice` 直接
 #:    拼进 HTML（``**加粗**`` 在 HTML 里不会生效，只会原样显示两颗星）。
+#: ⚠️ 措辞必须与实现**逐字对得上**：会话目录在会话结束后是"不可访问"，
+#:    真正的清空发生在实例重启（容器文件系统是临时的）。所以这里写
+#:    "会话结束后不再可访问，实例重启即回收清空"，而不是含糊的"会话结束即回收" ——
+#:    提示是知情说明，宁可说得保守也不能说得比实现更满。
 SESSION_DATA_NOTICE = (
-    "演示实例：资料与对话只保存在当前浏览器会话内，会话之间互不可见，"
-    "会话结束即回收。"
+    "演示实例：资料与对话只保存在当前浏览器会话内，会话之间互不可见；"
+    "会话结束后不再可访问，实例重启即回收清空。"
 )
 
 #: 合法的数据作用域键：8–32 位十六进制。
@@ -473,7 +477,16 @@ def setup_data_scope() -> str | None:
         config.set_data_scope(None)
         return None
     raw = (st.query_params.get(SCOPE_QUERY_KEY) or "").strip().lower()
-    key = raw if _SCOPE_KEY_RE.match(raw) else _mint_scope_key()
+    if _SCOPE_KEY_RE.match(raw):
+        key = raw
+    else:
+        # ⚠️ URL 里还没有（或不是）合法键时，先看**本会话这一轮之前**是否已经铸过：
+        #    首次打开会写一次 ``?ws=``，而"写 URL 参数"本身会再触发一轮 rerun；
+        #    那一轮若又从 URL 读到空值就再铸一个键，就会凭空多出一个空会话目录
+        #    （2026-12-02 实测：裸链接打开会产生 1 个无人访问的孤儿目录）。
+        #    复用本会话已铸的键，保证"一次打开 = 一个键"。
+        prev = str(st.session_state.get("_data_scope") or "").strip().lower()
+        key = prev if _SCOPE_KEY_RE.match(prev) else _mint_scope_key()
     st.session_state["_data_scope"] = key
     if raw != key:
         # 只写一次（首次打开）：写进去之后刷新才回得到同一套数据。
